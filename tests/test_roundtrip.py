@@ -18,6 +18,12 @@ def zmc(img, s, m=Image.BILINEAR):
     y0 = (720 - hh) // 2; x0 = (1280 - ww) // 2
     return np.asarray(img.crop((x0, y0, x0 + ww, y0 + hh)).resize((1280, 720), m), np.uint8)
 
+def _inflate(buf):
+    try:
+        return zlib.decompress(buf)
+    except zlib.error as e:
+        raise ValueError('truncated/corrupt zlib stream: ' + str(e))
+
 def decode(d2, k1, anchor8, A, B, F):
     """Dekoder odin-v-odin iz night29.py. Vozvrashaet (frames, rmse, prochitano)."""
     if d2[:6] != b'VDKQ2C' or d2[6:8] != b'\x01\x00':
@@ -31,14 +37,14 @@ def decode(d2, k1, anchor8, A, B, F):
             up = anchor8.astype(np.int32)
         else:
             up = zmc(Image.fromarray(cur), ZOOM).astype(np.int32)
-        ai = A[i - 2]
-        up[:, 1279] = np.frombuffer(ai, np.uint8)[:720].astype(np.int16)
-        up[:, 1278] = np.frombuffer(ai, np.uint8)[720:].astype(np.int16)
-        up[719, :] = np.frombuffer(B[i - 2], np.uint8).astype(np.int16)
+            ai = A[i - 2]
+            up[:, 1279] = np.frombuffer(ai, np.uint8)[:720].astype(np.int16)
+            up[:, 1278] = np.frombuffer(ai, np.uint8)[720:].astype(np.int16)
+            up[719, :] = np.frombuffer(B[i - 2], np.uint8).astype(np.int16)
         lm = int.from_bytes(d2[p:p + 4], 'little'); p += 4
-        hot = np.unpackbits(np.frombuffer(zlib.decompress(d2[p:p + lm]), np.uint8)).astype(bool).reshape(NY, NX); p += lm
+        hot = np.unpackbits(np.frombuffer(_inflate(d2[p:p + lm]), np.uint8)).astype(bool).reshape(NY, NX); p += lm
         ld = int.from_bytes(d2[p:p + 4], 'little'); p += 4
-        vals = np.frombuffer(zlib.decompress(d2[p:p + ld]), np.uint8).astype(np.int32) - 96; p += ld
+        vals = np.frombuffer(_inflate(d2[p:p + ld]), np.uint8).astype(np.int32) - 96; p += ld
         hm = np.zeros((720, 1280), bool)
         hm[:NY * BLK, :NX * BLK] = np.kron(hot, np.ones((BLK, BLK), bool))
         pd_ = up.copy()
