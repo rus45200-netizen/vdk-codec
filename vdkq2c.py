@@ -108,3 +108,37 @@ def _cli(argv):
 if __name__ == '__main__':
     import sys
     sys.exit(_cli(sys.argv[1:]))
+
+
+
+def encode(F, k1, A, B):
+    """Kodiruet 24 kadra v VDKQ2C. k1 - startovyi yakor iz VDKQ1."""
+    out = bytearray(MAGIC + VERSION)
+    out += int(W).to_bytes(4, 'little') + int(H).to_bytes(4, 'little') + int(24).to_bytes(4, 'little')
+    out += int(1120).to_bytes(4, 'little') + int(ANC).to_bytes(4, 'little') + bytes([BLK, T])
+    out += k1.tobytes() + F[ANC].tobytes()
+    cur = k1.copy()
+    for i in range(2, 24):
+        if i == ANC:
+            cur = F[ANC].copy()
+            up = cur.astype(np.int32)
+        else:
+            up = zmc(Image.fromarray(cur), ZOOM).astype(np.int32)
+            ai = A[i - 2]
+            up[:, W - 1] = np.frombuffer(ai, np.uint8)[:H].astype(np.int16)
+            up[:, W - 2] = np.frombuffer(ai, np.uint8)[H:].astype(np.int16)
+            up[H - 1, :] = np.frombuffer(B[i - 2], np.uint8).astype(np.int16)
+        d = F[i].astype(np.int32) - up
+        g = np.abs(d[:NY * BLK, :NX * BLK]).reshape(NY, BLK, NX, BLK).max(axis=(1, 3))
+        hot = g > T
+        q = np.round(d / float(T)).astype(np.int32)
+        hm = np.zeros((H, W), bool)
+        hm[:NY * BLK, :NX * BLK] = np.kron(hot, np.ones((BLK, BLK), bool))
+        vals = q[hm]
+        mb = zlib.compress(np.packbits(hot.astype(np.uint8)).tobytes(), 9)
+        db = zlib.compress((vals.clip(-96, 96) + 96).astype(np.uint8).tobytes(), 9)
+        out += len(mb).to_bytes(4, 'little') + mb + len(db).to_bytes(4, 'little') + db
+        cur = up.copy()
+        cur[hm] = np.clip(up[hm] + q[hm] * T, 0, 255)
+        cur = cur.astype(np.uint8)
+    return bytes(out)
