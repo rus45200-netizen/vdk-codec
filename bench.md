@@ -54,3 +54,10 @@ i chem instrumentom. Dokazatelstva: etot repozitorii, bench.md, sekcii file.
 - yakor snyat otdelno, ne sovpadaet ni s odnim kadrom polnoi zapisi
 - eto svoistvo dannyh, ne format: u sceny 2 yakor tochnyi (rmse 0)
 - sledstvie: na scenah s otdelnym yakorom kadr 2 posle decode budet "drogat"
+
+## Diagnoz yakora sceny 3 (21:35)
+- zona razhoda: stolbcy 481-1006, po vsei vysote, krome polosy 360-373
+- korrelyaciya v zone 0.678: scena ta zhe, ne drugoi dubl
+- mean 56.8 vs 70.0, std 67 vs 77: globalnoi smeny ekspozicii net
+- pikselei s oshibkoi >40: 2.54%, vnutri pyatna srednyaya 243
+- VYVOD: yakor snyat pri drugom sostoyanii istochnika sveta v etoi zone
