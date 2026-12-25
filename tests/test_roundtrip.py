@@ -19,3 +19,7 @@ def test_roundtrip_and_determinism():
     r = vdkq2c.rmse(fr, F)
     assert r <= 0.85, 'round-trip rmse %.2f > 0.85' % r
     print('OK: determinizm + rmse %.2f' % r)
+
+
+if __name__ == '__main__':
+    test_roundtrip_and_determinism()
