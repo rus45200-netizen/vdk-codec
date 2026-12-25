@@ -85,3 +85,26 @@ def rmse(frames, F):
         dd = fr.astype(np.int32) - F[i].astype(np.int32)
         sq += float((dd.astype(np.float64) ** 2).sum()); n += dd.size
     return float(np.sqrt(sq / n))
+
+
+def _cli(argv):
+    import os
+    if len(argv) < 4:
+        print('ispolzovanie: python vdkq2c.py decode file.kvq out_dir/ edges.kvq')
+        return 2
+    cmd, path, outdir, ep = argv[0], argv[1], argv[2], argv[3]
+    if cmd != 'decode':
+        print('neizvestnaya komanda: ' + cmd)
+        return 2
+    os.makedirs(outdir, exist_ok=True)
+    A, B = load_edges_vdkq1(open(ep, 'rb').read())
+    frames = decode(open(path, 'rb').read(), A, B)
+    for i, fr in sorted(frames.items()):
+        Image.fromarray(fr).save(os.path.join(outdir, 'kad_%02d.png' % i))
+    print('OK: ' + str(len(frames)) + ' kadrov v ' + outdir)
+    return 0
+
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(_cli(sys.argv[1:]))
