@@ -87,28 +87,6 @@ def rmse(frames, F):
     return float(np.sqrt(sq / n))
 
 
-def _cli(argv):
-    import os
-    if len(argv) < 4:
-        print('ispolzovanie: python vdkq2c.py decode file.kvq out_dir/ edges.kvq')
-        return 2
-    cmd, path, outdir, ep = argv[0], argv[1], argv[2], argv[3]
-    if cmd != 'decode':
-        print('neizvestnaya komanda: ' + cmd)
-        return 2
-    os.makedirs(outdir, exist_ok=True)
-    A, B = load_edges_vdkq1(open(ep, 'rb').read())
-    frames = decode(open(path, 'rb').read(), A, B)
-    for i, fr in sorted(frames.items()):
-        Image.fromarray(fr).save(os.path.join(outdir, 'kad_%02d.png' % i))
-    print('OK: ' + str(len(frames)) + ' kadrov v ' + outdir)
-    return 0
-
-
-if __name__ == '__main__':
-    import sys
-    sys.exit(_cli(sys.argv[1:]))
-
 
 
 def encode(F, k1, A, B):
@@ -142,3 +120,53 @@ def encode(F, k1, A, B):
         cur[hm] = np.clip(up[hm] + q[hm] * T, 0, 255)
         cur = cur.astype(np.uint8)
     return bytes(out)
+
+
+# CLI: rabota s failami iz komandnoi stroki
+
+
+# CLI: rabota s failami iz komandnoi stroki
+def main_cli(argv):
+    if len(argv) < 5:
+        print('ispolzovanie:')
+        print('  decode <vdk4.kvq> <vdkq2c.kvq> <vyhod.bin>')
+        print('  encode <full.kvq> <vdk4.kvq> <vyhod.kvq>')
+        return 1
+    cmd = argv[1]
+    if cmd == 'decode':
+        src = open(argv[2], 'rb').read()
+        d2 = open(argv[3], 'rb').read()
+        A, B = load_edges_vdkq1(src)
+        fr = decode(d2, A, B)
+        k1 = np.frombuffer(src[30 + FRAME:30 + 2 * FRAME],
+                           np.uint8).reshape(720, 1280)
+        if 1 not in fr:
+            fr[1] = k1
+        if 8 not in fr:
+            fr[8] = np.frombuffer(d2[30:30 + FRAME],
+                                  np.uint8).reshape(720, 1280)
+        if 0 not in fr:
+            fr[0] = np.frombuffer(src[30:30 + FRAME], np.uint8).reshape(720, 1280)
+        out = bytearray()
+        for i in sorted(fr):
+            out += fr[i].tobytes()
+        open(argv[4], 'wb').write(bytes(out))
+        print('zapisano kadrov:', len(fr))
+        return 0
+    if cmd == 'encode':
+        F = load_frames_vdkq1(open(argv[2], 'rb').read())
+        src = open(argv[3], 'rb').read()
+        A, B = load_edges_vdkq1(src)
+        k1 = np.frombuffer(src[30 + FRAME:30 + 2 * FRAME],
+                           np.uint8).reshape(720, 1280)
+        out = encode(F, k1, A, B)
+        open(argv[4], 'wb').write(out)
+        print('zapisano baitov:', len(out))
+        return 0
+    print('neizvestnaya komanda:', cmd)
+    return 1
+
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(main_cli(sys.argv))
