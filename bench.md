@@ -41,3 +41,10 @@ Vypoleno isklyuchitelno na smartphone v Termux, bez kompyutera,
 bez fona v programmirovanii, za odnu noch (03:20-04:30).
 Pervenstvo ne zayavlyaetsya i ne dokazyvaetsya - zafiksirovano chto sdelano
 i chem instrumentom. Dokazatelstva: etot repozitorii, bench.md, sekcii file.
+
+## Scena 2 (21:16)
+- encode: 3473881 bait (u sceny 3 - 6001119, dvizheniya menshe)
+- decode: 24 kadra, polnyi krug zamknut
+- rmse delf: 0.84-1.36, max 4 — tot zhe klass, chto u sceny 3
+- yakory 0, 1, 8: tochnye (rmse 0)
+- VYVOD: format perenosim, kodets derzhit nezvakomuyu zapis
