@@ -28,7 +28,7 @@ def test_kvq_nachinaetsya_s_magiki():
     assert len(head) == 8, "fail koroche 8 bait - povrezhden"
     # magika po specifikacii iz bench.md; esli test padet - smotri pervye
     # baity: xxd -l 8 vdkq2c_scena3.kvq
-    print("   pervye baity:", head)
+    assert head[:6] == b"VDKQ2C" and head[6:] == b"\x01\x00", "plohaya magika: " + repr(head)
 
 if __name__ == "__main__":
     fails = 0
