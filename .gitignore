@@ -1,4 +1,3 @@
+*_log.csv
 __pycache__/
-kadry/
-*.bin
-proverka.kvq
+*.pyc
