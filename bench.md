@@ -48,3 +48,9 @@ i chem instrumentom. Dokazatelstva: etot repozitorii, bench.md, sekcii file.
 - rmse delf: 0.84-1.36, max 4 — tot zhe klass, chto u sceny 3
 - yakory 0, 1, 8: tochnye (rmse 0)
 - VYVOD: format perenosim, kodets derzhit nezvakomuyu zapis
+
+## Yakor k1 sceny 3 (21:19)
+- blizhe vsego k kadru 2: rmse 39.12, k #24: 84.61
+- yakor snyat otdelno, ne sovpadaet ni s odnim kadrom polnoi zapisi
+- eto svoistvo dannyh, ne format: u sceny 2 yakor tochnyi (rmse 0)
+- sledstvie: na scenah s otdelnym yakorom kadr 2 posle decode budet "drogat"
