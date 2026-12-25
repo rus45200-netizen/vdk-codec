@@ -61,3 +61,10 @@ i chem instrumentom. Dokazatelstva: etot repozitorii, bench.md, sekcii file.
 - mean 56.8 vs 70.0, std 67 vs 77: globalnoi smeny ekspozicii net
 - pikselei s oshibkoi >40: 2.54%, vnutri pyatna srednyaya 243
 - VYVOD: yakor snyat pri drugom sostoyanii istochnika sveta v etoi zone
+
+## Scena 1: arheologiya (21:47)
+- o_vdk4_scena1.raw: 921600 bait = ODIN kadr, ne zapis
+- BMP-seriya 00-23: vse kadry popikselno identichny (delta 0.00)
+- yakor vdk4_scena1.kvq vs original: bit-v-bit TRUE, rmse 0.00
+- VYVOD: scena 1 - etalonnyi kadr bez poteri; perenosimost
+  podtverzhdena na zapisyah 2 i 3 (sсena 1 - etalon odnogo kadra)
